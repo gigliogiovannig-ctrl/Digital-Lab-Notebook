@@ -1,0 +1,35 @@
+{
+  "name": "digital-lab-notebook",
+  "version": "1.0.0",
+  "description": "Digital Lab Notebook - Giovanni Giglio",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.giovannigiglio.labnotebook",
+    "productName": "Digital Lab Notebook",
+    "copyright": "Copyright © 2026 Giovanni Giglio. All rights reserved.",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "LICENSE.txt",
+      {
+        "from": "../files",
+        "to": "files"
+      }
+    ],
+    "win": {
+      "target": [
+        { "target": "dir", "arch": ["x64"] }
+      ]
+    }
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  }
+}
