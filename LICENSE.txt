@@ -1,16 +1,16 @@
 Digital Lab Notebook
 Copyright (c) 2026 Giovanni Giglio. All rights reserved.
 
-Questo software è fornito gratuitamente per uso personale e accademico.
+This software is provided free of charge for personal and academic use.
 
-È vietato copiare, modificare, vendere o ridistribuire il codice sorgente
-o parti di esso senza autorizzazione scritta dell'autore.
+Copying, modifying, selling, or redistributing the source code or any
+part of it without written permission from the author is strictly prohibited.
 
-È vietato utilizzare il software per scopi commerciali senza previo accordo
-scritto con l'autore.
+Using this software for commercial purposes without prior written agreement
+with the author is strictly prohibited.
 
-Il software è fornito "così com'è", senza garanzie di alcun tipo,
-esplicite o implicite. L'autore non è responsabile per eventuali danni
-derivanti dall'uso del software.
+The software is provided "as is", without warranty of any kind, express
+or implied. The author is not liable for any damages arising from the
+use of this software.
 
-Per contatti e autorizzazioni: gigliogiovanni.g@gmail.com
+For inquiries and permissions: gigliogiovanni.g@gmail.com
