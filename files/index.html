@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Lab Notebook</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<datalist id="solvent-datalist"></datalist>
+<div class="container">
+    <div class="header">
+        <h1>🔬 Digital Lab Notebook</h1>
+        <div class="header-actions">
+            <button class="btn btn-primary" onclick="openNewExperimentModal()">➕ New Experiment</button>
+            <button class="btn btn-secondary" onclick="document.getElementById('importUpload').click()">📥 Import</button>
+            <input type="file" id="importUpload" accept=".json" style="display:none" onchange="importExperimentsData(event)">
+            <button class="btn btn-secondary" onclick="exportAllData()">💾 Export All</button>
+            <button class="btn btn-secondary" onclick="openCommonProcedures()">📋 Common Procedures</button>
+            <button class="btn btn-secondary" onclick="openReagentLibrary()">🧪 Reagent Library</button>
+            <button class="btn btn-secondary" onclick="toggleIdeasPanel()">💡 Ideas</button>
+            <button class="btn btn-secondary" onclick="toggleQuestionsPanel()">❓ Questions</button>
+            <button class="btn btn-secondary" onclick="openAnalysisPanel()" style="background:linear-gradient(135deg,#eef2ff,#e0e7ff);color:#4338ca;border:2px solid #c7d2fe;font-weight:700;">📊 Analisi Risultati</button>
+        </div>
+    </div>
+    <div class="search-filter">
+        <div class="search-box"><input type="text" id="searchInput" placeholder="🔍 Search experiments..." oninput="filterExperiments()"></div>
+        <button id="sort-btn-date" class="btn btn-secondary" onclick="sortExperiments('date')">📅 Sort by Date</button>
+        <button id="sort-btn-title" class="btn btn-secondary" onclick="sortExperiments('title')">🔤 Sort by Title</button>
+    </div>
+    <div class="questions-panel" id="questionsPanel" style="display:none;">
+        <div class="questions-panel-header">
+            <span class="questions-panel-title">❓ Questions</span>
+            <button class="questions-toggle-btn" onclick="toggleQuestionsPanel()" title="Close">✕</button>
+        </div>
+        <div id="questionsGlobalContent"></div>
+        <div style="margin-top:12px;border-top:2px dashed #fde68a;padding-top:12px;">
+            <div style="font-size:0.82rem;font-weight:700;color:#b45309;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.04em;">📌 General Questions</div>
+            <ul class="questions-list" id="standaloneQuestionsList"></ul>
+            <div class="questions-add-row">
+                <button class="questions-add-btn" onclick="addStandaloneQuestion()">＋ Add Question</button>
+            </div>
+        </div>
+    </div>
+    <div class="ideas-panel" id="ideasPanel" style="display:none;">
+        <div class="ideas-panel-header">
+            <span class="ideas-panel-title">💡 Ideas</span>
+            <button class="ideas-toggle-btn" onclick="toggleIdeasPanel()" title="Close">✕</button>
+        </div>
+        <ul class="ideas-list" id="ideasList"></ul>
+        <div class="ideas-add-row">
+            <button class="ideas-add-btn" onclick="addIdea()">＋ Add Idea</button>
+        </div>
+    </div>
+    <div class="experiments-grid" id="experimentsGrid">
+        <div style="text-align:center;padding:60px 20px;background:white;border-radius:15px;box-shadow:0 5px 20px rgba(0,0,0,0.1);">
+            <h2 style="color:#999;margin-bottom:20px;">📝 No experiments yet</h2><p>Click "New Experiment" to get started!</p>
+        </div>
+    </div>
+    <div id="analysisPanel" style="display:none;">
+        <div class="analysis-panel-header">
+            <div style="display:flex;align-items:center;gap:14px;">
+                <button class="btn btn-secondary" onclick="closeAnalysisPanel()" style="font-size:0.9rem;">← Esperimenti</button>
+                <span class="analysis-panel-title">📊 Analisi dei Risultati</span>
+            </div>
+            <button class="btn btn-primary" onclick="addAnalysisEntry()" style="font-size:1rem;">＋ Aggiungi Nota</button>
+        </div>
+        <div id="analysisEntriesList"></div>
+    </div>
+</div>
+<div class="autosave-indicator" id="autosaveIndicator">✓ Autosaved</div>
+<div class="modal" id="experimentModal" onclick="handleModalBackdropClick(event,'experimentModal')">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeModal('experimentModal')">×</button>
+        <h2 id="modalTitle">New Experiment</h2>
+        <form id="experimentForm" onsubmit="saveExperiment(event)">
+            <div class="form-group"><label>Experiment Title *</label><input type="text" id="expTitle" required oninput="autoSave()"></div>
+            <div class="form-group"><label>Dates</label>
+                <div class="date-row">
+                    <div><label style="font-size:0.9rem;color:#666;">Start Date *</label><input type="date" id="expDateStart" oninput="autoSave()"></div>
+                    <div><label style="font-size:0.9rem;color:#666;">End Date</label><input type="date" id="expDateEnd" oninput="autoSave()"></div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>📝 Initial Assumptions</label>
+                <div id="expInitialAssumptions" class="procedure-editor ia-editor" contenteditable="true" style="min-height:100px;" oninput="autoSave()" onkeydown="handleEditorKeydown(event,this)" data-placeholder="Enter initial assumptions, constraints, hypotheses, or any notes before starting the experiment..."></div>
+                <div style="margin-top:8px;">
+                    <label class="btn btn-secondary btn-small" style="cursor:pointer;">🖼️ Add Image<input type="file" id="iaImageUpload" accept="image/*" multiple style="display:none" onchange="handleIAImageUpload(event)"></label>
+                </div>
+                <div id="iaImagePreview" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:10px;"></div>
+            </div>
+            <div class="form-group"><label>🧪 Chemicals & Phase Layout</label>
+                <div class="phases-container" id="phasesContainer"></div>
+                <button type="button" class="btn btn-secondary btn-small" style="margin-top:12px;" onclick="addPhase()">+ Add Phase</button>
+            </div>
+            <div class="form-group">
+                <div style="margin-top:15px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:10px;">
+                        <label style="color:#667eea;font-weight:700;margin:0;">Final Observations</label>
+                        <div style="display:flex;gap:10px;font-size:0.85rem;color:#555;flex-wrap:wrap;">
+                            <div style="display:flex;align-items:center;gap:5px;"><label>Start:</label><input type="date" id="expObsDateStart" oninput="autoSave()" style="padding:2px 4px;border:1px solid #ccc;border-radius:4px;"><input type="time" id="expObsTimeStart" oninput="autoSave()" style="padding:2px 4px;border:1px solid #ccc;border-radius:4px;"></div>
+                            <div style="display:flex;align-items:center;gap:5px;"><label>End:</label><input type="date" id="expObsDateEnd" oninput="autoSave()" style="padding:2px 4px;border:1px solid #ccc;border-radius:4px;"><input type="time" id="expObsTimeEnd" oninput="autoSave()" style="padding:2px 4px;border:1px solid #ccc;border-radius:4px;"></div>
+                        </div>
+                    </div>
+                    <div id="expFinalObservation" class="procedure-editor" contenteditable="true" oninput="autoSave()" onkeydown="handleEditorKeydown(event,this)"></div>
+                </div>
+            </div>
+            <div class="form-group"><label>Results and Conclusions</label><div id="expResults" class="procedure-editor" contenteditable="true" oninput="autoSave()" onkeydown="handleEditorKeydown(event,this)"></div></div>
+
+            <div class="form-group"><label>📸 Photos and Videos</label>
+                <div class="file-upload" onclick="document.getElementById('mediaUpload').click()">
+                    <input type="file" id="mediaUpload" accept="image/*,video/*" multiple onchange="handleMediaUpload(event)">
+                    <p>📸 Click to upload photos or videos</p>
+                </div>
+                <div id="mediaPreview"></div>
+            </div>
+            <div class="form-group">
+                <label>📈 Instrument Data (CSV / NOX Charts)</label>
+                <div id="instrumentSectionForm" style="margin-top:8px;">
+                    <p style="color:#aaa;font-size:0.9rem;padding:8px 0;">Save the experiment first, then re-open it to add instrument datasets.</p>
+                </div>
+                <button type="button" id="addDatasetBtn" class="btn btn-secondary btn-small" style="display:none;margin-top:8px;" onclick="addInstrumentDatasetForm()">+ Add Dataset</button>
+            </div>
+            <div class="form-group">
+                <label>📄 Word / PDF Documents</label>
+                <div class="file-upload" onclick="document.getElementById('docUpload').click()" style="border-color:#c7d2fe;background:#f8f9ff;">
+                    <input type="file" id="docUpload" accept=".docx,.doc,.pdf,.xlsx,.xls,.pptx,.ppt,.txt,.csv" multiple onchange="handleDocUpload(event)" style="display:none">
+                    <p style="color:#667eea;">📄 Click to attach documents (Word, PDF, Excel…)</p>
+                </div>
+                <div id="docPreview" style="margin-top:8px;"></div>
+            </div>
+            <div class="form-group" id="dataAnalysisSectionWrapper">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                    <label style="margin:0;">📊 Data Analysis</label>
+                    <button type="button" class="btn btn-secondary btn-small" id="toggleDataAnalysisBtn" onclick="toggleDataAnalysisSection()" style="border-color:#a5b4fc;color:#6d28d9;">➕ Add Section</button>
+                </div>
+                <div id="dataAnalysisSection" style="display:none;">
+                    <div class="file-upload" onclick="document.getElementById('dataAnalysisUpload').click()" style="border-color:#a5b4fc;background:#f5f3ff;">
+                        <input type="file" id="dataAnalysisUpload" accept=".opj,.opju,.ogw,.ogwu,.ogg,.csv,.txt,.dat,.tsv,.xlsx,.xls,.mat,.h5,.hdf5,.json,.xml,.asc,.dta,.mpt,.mpr,.idf" multiple onchange="handleDataAnalysisUpload(event)" style="display:none">
+                        <p style="color:#6d28d9;">📊 Click to attach Origin files (.opj, .opju), CSV, instrument data…</p>
+                    </div>
+                    <div id="dataAnalysisPreview" style="margin-top:10px;"></div>
+                </div>
+            </div>
+            <div class="form-group"><label>📚 Bibliography</label><textarea id="expBibliography" oninput="autoSave()"></textarea></div>
+            <div class="form-group"><label>Tags (comma separated)</label><input type="text" id="expTags" oninput="autoSave()"></div>
+            <div class="form-group">
+                <label>Status</label>
+                <select id="expStatus" oninput="autoSave()" style="padding:10px 14px;border:2px solid #e1e8ed;border-radius:8px;font-size:0.95rem;background:white;cursor:pointer;width:100%;max-width:280px;">
+                    <option value="todo">🔴 To Do</option>
+                    <option value="in-progress">🟡 In Progress</option>
+                    <option value="completed">🟢 Completed</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>❓ Questions</label>
+                <ul class="questions-list" id="expQuestionsList"></ul>
+                <div class="questions-add-row">
+                    <button type="button" class="questions-add-btn" onclick="addExpQuestion()">＋ Add Question</button>
+                </div>
+            </div>
+            <div class="action-buttons">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('experimentModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">💾 Save Experiment</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="cp-modal" id="cpModal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeModal('cpModal')">×</button>
+        <h2 style="color:#667eea;margin-bottom:20px;">📋 Common Procedures</h2>
+        <div id="cpList"></div>
+        <button class="btn btn-secondary" onclick="addCommonProcedure()" style="margin-top:10px;">+ Add Procedure</button>
+    </div>
+</div>
+<div class="cp-modal" id="rlModal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeModal('rlModal')">×</button>
+        <h2 style="color:#667eea;margin-bottom:4px;">🧪 Reagent Library</h2>
+        <p style="color:#888;font-size:0.9rem;margin-bottom:20px;">Global reagents reusable across all experiments. Fill in the properties you want to reuse — when copying to an experiment, all fields are carried over.</p>
+        <div id="rlList"></div>
+        <button class="btn btn-secondary" onclick="addLibraryReagent()" style="margin-top:10px;">+ Add Reagent</button>
+    </div>
+</div>
+<div class="modal" id="viewModal" onclick="handleModalBackdropClick(event,'viewModal')">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeModal('viewModal')">×</button>
+        <div id="detailView"></div>
+    </div>
+</div>
+<div id="chemPickerDropdown" class="chem-picker-dropdown">
+    <div id="chemPickerList"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+<script>Chart.register(ChartZoom);</script>
+<script src="data.js?v=20260605"></script>
+<script src="render.js?v=20260605"></script>
+<script src="instruments.js?v=20260605"></script>
+</body>
+</html>

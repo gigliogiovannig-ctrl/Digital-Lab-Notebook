@@ -15,11 +15,7 @@ function createWindow() {
     title: 'Digital Lab Notebook'
   });
 
-  // In dev: files/ è nella cartella padre. In produzione: files/ è accanto a main.js
-  const filesDir = app.isPackaged
-    ? path.join(__dirname, 'files')
-    : path.join(__dirname, '..', 'files');
-  win.loadFile(path.join(filesDir, 'index.html'));
+  win.loadFile(path.join(__dirname, 'files', 'index.html'));
 
   win.setMenuBarVisibility(false);
 
