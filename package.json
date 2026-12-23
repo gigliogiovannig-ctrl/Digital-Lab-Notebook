@@ -17,10 +17,7 @@
     "files": [
       "main.js",
       "LICENSE.txt",
-      {
-        "from": "../files",
-        "to": "files"
-      }
+      "files/**/*"
     ],
     "win": {
       "target": [
